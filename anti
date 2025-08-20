@@ -1,0 +1,128 @@
+#include <iostream>
+#include <Windows.h>
+
+// This is the function that will run your main application (the ImGui interface)
+extern void RunNoRecoilScript();
+
+int main() {
+    // Message that the loader has started.
+    std::cout << "Loading the No Recoil Script..." << std::endl;
+
+    // This would initialize your actual script/application.
+    // Assuming RunNoRecoilScript() is the function that runs your ImGui GUI.
+    try {
+        RunNoRecoilScript();
+    }
+    catch (const std::exception& e) {
+        std::cerr << "An error occurred: " << e.what() << std::endl;
+        return -1;
+    }
+
+    // Once the program finishes, it exits
+    std::cout << "No Recoil Script is now running!" << std::endl;
+
+    return 0;
+}include <imgui.h>
+#include <backends/imgui_impl_glfw.h>
+#include <backends/imgui_impl_opengl3.h>
+#include <GLFW/glfw3.h> // Include glfw3.h after our OpenGL definitions
+
+bool recoilToggle = false;
+float controlAmountX = 0.5f;
+float controlAmountY = 0.5f;
+float hipfireControl = 0.5f;
+float randomizationAmount = 0.2f;
+
+void RenderMenu() {
+    ImGui::Begin("No Recoil Script", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse);
+    ImGui::Text("Recoil Toggle: ");
+    ImGui::Checkbox("Recoil Toggle", &recoilToggle);
+
+    ImGui::Separator();
+
+    ImGui::Text("Attackers:");
+    if (ImGui::Button("Ace")) { /* Add functionality for Ace */ }
+    if (ImGui::Button("AK-12")) { /* Add functionality for AK-12 */ }
+    if (ImGui::Button("Magnified Scope")) { /* Add functionality for Magnified Scope */ }
+    if (ImGui::Button("Extended Barrel")) { /* Add functionality for Extended Barrel */ }
+    if (ImGui::Button("Angled Grip")) { /* Add functionality for Angled Grip */ }
+
+    ImGui::Separator();
+
+    ImGui::Text("Control Amount X:");
+    ImGui::SliderFloat("Control Amount X", &controlAmountX, 0.0f, 1.0f);
+
+    ImGui::Text("Control Amount Y:");
+    ImGui::SliderFloat("Control Amount Y", &controlAmountY, 0.0f, 1.0f);
+
+    ImGui::Separator();
+
+    ImGui::Text("Hipfire Control:");
+    ImGui::SliderFloat("Hipfire Control", &hipfireControl, 0.0f, 1.0f);
+
+    ImGui::Text("Randomization Amount:");
+    ImGui::SliderFloat("Randomization Amount", &randomizationAmount, 0.0f, 1.0f);
+
+    ImGui::Separator();
+
+    if (ImGui::Button("Exit")) {
+        exit(0); // Close the application
+    }
+
+    ImGui::End();
+}
+
+void RunNoRecoilScript() {
+    // Initialize GLFW and OpenGL context
+    if (!glfwInit()) {
+        std::cerr << "GLFW initialization failed!" << std::endl;
+        exit(-1);
+    }
+
+    GLFWwindow* window = glfwCreateWindow(1280, 720, "No Recoil Script", NULL, NULL);
+    if (!window) {
+        glfwTerminate();
+        std::cerr << "Failed to create GLFW window!" << std::endl;
+        exit(-1);
+    }
+
+    glfwMakeContextCurrent(window);
+    glfwSwapInterval(1);
+
+    // Setup Dear ImGui context
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO();
+    (void)io;
+    
+    // Setup Platform/Renderer bindings
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
+    ImGui_ImplOpenGL3_Init("#version 130");
+
+    while (!glfwWindowShouldClose(window)) {
+        glfwPollEvents();
+
+        // Start a new frame
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+
+        // Render the menu
+        RenderMenu();
+
+        // Rendering
+        ImGui::Render();
+        glClearColor(0.45f, 0.55f, 0.60f, 1.00f);
+        glClear(GL_COLOR_BUFFER_BIT);
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+        glfwSwapBuffers(window);
+    }
+
+    // Cleanup
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+    glfwDestroyWindow(window);
+    glfwTerminate();
+}cl loader.cpp main.cpp /I"Path\To\ImGui\Include" /I"Path\To\GLFW\Include" /I"Path\To\OpenGL\Include" /link "Path\To\ImGui\Lib" "Path\To\GLFW\Lib" "Path\To\OpenGL\Lib"
